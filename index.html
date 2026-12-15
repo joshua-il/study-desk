@@ -356,6 +356,7 @@ body.hidetop .side{top:8px;max-height:calc(100vh - 16px)}
 .pg,.pgv{scroll-margin-top:calc(var(--toph,46px) + 70px)}
 @media(max-width:600px){.save{display:none}.brand{font-size:21px}}
 /* projects */
+.authbtn{margin-left:8px;min-height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--uiink);font:600 12px var(--label);padding:2px 12px;cursor:pointer;white-space:nowrap}
 .projsw{display:flex;align-items:center;gap:6px;margin:0 0 0 4px;font:500 12px var(--label);color:var(--uisoft)}
 .projsw select{min-height:30px;max-width:220px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--uiink);font:600 13px var(--label);padding:2px 10px;color-scheme:inherit}
 .projrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
@@ -467,6 +468,7 @@ body.ro .pin{pointer-events:none}body.ro #wnote,body.ro #wconnect{display:none!i
   </nav>
   <label class="projsw"><span>Project</span><select id="projsel" aria-label="Project"></select></label>
   <span class="save" id="save" aria-live="polite"></span>
+  <button class="authbtn" id="auth" hidden>Sign in</button>
 </header>
 <main>
   <div class="loading" id="loading">Opening your desk…</div>
@@ -605,6 +607,7 @@ body.ro .pin{pointer-events:none}body.ro #wnote,body.ro #wconnect{display:none!i
 <div id="toast" hidden></div>
 <input type="file" id="file" hidden accept=".pdf,.txt,.md,.markdown,.text,application/pdf,text/plain,text/markdown">
 
+<script src="config.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -622,7 +625,16 @@ const S={sources:[],marks:[],cards:[],cats:[],projects:[],cuts:[],links:[],setti
 const ui={view:'shelf',sid:null,pen:null,mf:'all',bmode:'order',bcat:'all',bq:'',bsrc:'all',sel:new Set()};
 let ready=false;
 
-/* ---------- storage: claude db per person, else this browser ---------- */
+/* ---------- storage: Supabase (config.js), else claude db, else this browser ---------- */
+const SBCFG=(window.STUDYDESK_SUPABASE&&window.STUDYDESK_SUPABASE.url&&window.STUDYDESK_SUPABASE.anonKey)?window.STUDYDESK_SUPABASE:null;
+const SB={c:null,bucket:'desk',user:null,
+  path:(asset,kind)=>String(asset).includes('/')?String(asset):(kind==='img'?'img/'+asset:'pdf/'+asset+'.pdf'),
+  pub(path){return this.c.storage.from(this.bucket).getPublicUrl(path).data.publicUrl},
+  async upload(blob,ext,type){const path=(ext==='pdf'?'pdf/':'img/')+mkid()+'.'+ext;
+    const {error}=await this.c.storage.from(this.bucket).upload(path,blob,{contentType:type||blob.type||'application/octet-stream',upsert:true});if(error)throw error;return {id:path,url:this.pub(path)}},
+  async remove(path){try{await this.c.storage.from(this.bucket).remove([path])}catch(e){console.warn(e)}},
+  async all(build){let out=[];for(let from=0;;from+=1000){const {data,error}=await build().range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)return out}},
+  ok(r){if(r&&r.error){const e=new Error(r.error.message||'supabase');e.code=/fetch|network/i.test(r.error.message||'')?'unavailable':(r.error.code||'supabase');throw e}return r}};
 const MEM={};
 const LS={get(n){try{const v=localStorage.getItem('studydesk:'+n);return v?JSON.parse(v):(MEM[n]||{})}catch(e){return MEM[n]||{}}},
   set(n,m){MEM[n]=m;try{localStorage.setItem('studydesk:'+n,JSON.stringify(m))}catch(e){toast('This browser has no room left to save that.')}}};
@@ -635,6 +647,12 @@ const Store={mode:'local',base:null,q:new Map(),ro:false,priv:null,
       for(const d of snap.docs){status(`Moving your desk to the shared copy… (${c})`);await this.retry(()=>this.base.collection(c).doc(d.id).set({...d.data()}))}}
     await this.base.collection('meta').doc('moved').set({at:Date.now()})},
   async init(){
+    if(SBCFG){try{
+      if(!window.supabase)await addScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
+      SB.c=window.supabase.createClient(SBCFG.url,SBCFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'studydesk:auth'}});
+      const {data}=await SB.c.auth.getSession();SB.user=data&&data.session?data.session.user:null;let ed=false;
+      if(SB.user){try{const r=await SB.c.rpc('is_desk_editor');ed=r.data===true}catch(e){}}
+      this.mode='sb';this.ro=!ed;return}catch(e){console.error(e);SB.c=null}}
     try{
       if(window.claude&&typeof claude.use==='function'){
         const db=await Promise.race([claude.use('db'),wait(20000).then(()=>null)]);
@@ -645,10 +663,12 @@ const Store={mode:'local',base:null,q:new Map(),ro:false,priv:null,
     }catch(e){this.mode='local'}
   },
   async load(n){
+    if(this.mode==='sb')return (await SB.all(()=>SB.c.from('desk_docs').select('id,data').eq('col',n).order('id'))).map(r=>({...r.data,id:r.id}));
     if(this.mode==='db'){const s=await this.retry(()=>this.base.collection(n).get());return s.docs.map(d=>({...d.data(),id:d.id}))}
     return Object.values(LS.get(n));
   },
   async loadWhere(n,f,v){
+    if(this.mode==='sb')return (await SB.all(()=>SB.c.from('desk_docs').select('id,data').eq('col',n).eq('data->>'+f,String(v)).order('id'))).map(r=>({...r.data,id:r.id}));
     if(this.mode==='db'){const s=await this.retry(()=>this.base.collection(n).where(f,'==',v).get());return s.docs.map(d=>({...d.data(),id:d.id}))}
     return Object.values(LS.get(n)).filter(o=>o[f]===v);
   },
@@ -656,10 +676,10 @@ const Store={mode:'local',base:null,q:new Map(),ro:false,priv:null,
   enqueue(key,fn){const p=(this.q.get(key)||Promise.resolve()).then(fn).catch(e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?'Your desk is full. Remove an old text to make room.':'That did not save. Check your connection and try again.')});
     this.q.set(key,p);pending++;saveLabel();p.finally(()=>{pending--;saveLabel()});return p},
   put(n,o){if(this.ro){this.roWarn();return Promise.resolve()}const data=JSON.parse(JSON.stringify(o));delete data._new;
-    return this.enqueue(n+'/'+o.id,()=>this.mode==='db'?this.retry(()=>this.base.collection(n).doc(o.id).set(data)):(()=>{const m=LS.get(n);m[o.id]=data;LS.set(n,m)})())},
-  del(n,id){if(this.ro){this.roWarn();return Promise.resolve()}return this.enqueue(n+'/'+id,()=>this.mode==='db'?this.retry(()=>this.base.collection(n).doc(id).delete()):(()=>{const m=LS.get(n);delete m[id];LS.set(n,m)})())}
+    return this.enqueue(n+'/'+o.id,()=>this.mode==='sb'?this.retry(async()=>SB.ok(await SB.c.from('desk_docs').upsert({col:n,id:o.id,data,updated_at:new Date().toISOString()}))):this.mode==='db'?this.retry(()=>this.base.collection(n).doc(o.id).set(data)):(()=>{const m=LS.get(n);m[o.id]=data;LS.set(n,m)})())},
+  del(n,id){if(this.ro){this.roWarn();return Promise.resolve()}return this.enqueue(n+'/'+id,()=>this.mode==='sb'?this.retry(async()=>SB.ok(await SB.c.from('desk_docs').delete().eq('col',n).eq('id',id))):this.mode==='db'?this.retry(()=>this.base.collection(n).doc(id).delete()):(()=>{const m=LS.get(n);delete m[id];LS.set(n,m)})())}
 };
-function saveLabel(){const el=$('#save');if(!ready)return;el.textContent=Store.ro?'View only':pending?'Saving…':(Store.mode==='db'?'Everything is saved · shared':'Saved in this browser only')}
+function saveLabel(){const el=$('#save');if(!ready)return;el.textContent=Store.ro?'View only':pending?'Saving…':(Store.mode==='db'||Store.mode==='sb'?'Everything is saved · shared':'Saved in this browser only')}
 let setT=null;
 function saveSettings(){if(Store.ro)return;clearTimeout(setT);setT=setTimeout(()=>Store.put('meta',{id:'settings',...S.settings}),500)}
 
@@ -701,9 +721,9 @@ const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'
 function toast(msg,undo){const t=$('#toast');t.innerHTML='';const s=document.createElement('span');s.textContent=msg;t.append(s);
   if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}
   t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,undo?7000:4200)}
-function ask({title,text='',input,value='',ok='OK',danger,colors,color}){return new Promise(res=>{
+function ask({title,text='',input,value='',ok='OK',danger,colors,color,pw}){return new Promise(res=>{
   const d=$('#dlg'),b=$('#dlgin');let col=color;
-  b.innerHTML=`<h2>${esc(title)}</h2>${text?`<p class="hint">${esc(text)}</p>`:''}${input?`<input class="line" id="dlgv" value="${esc(value)}" placeholder="${esc(input)}">`:''}${colors?`<div class="colors">${TABS.map(c=>`<button data-c="${c}" style="--t:${c}" aria-label="Colour" aria-pressed="${c===col}"></button>`).join('')}</div>`:''}
+  b.innerHTML=`<h2>${esc(title)}</h2>${text?`<p class="hint">${esc(text)}</p>`:''}${input?`<input class="line" id="dlgv"${pw?' type="password" autocomplete="current-password"':''} value="${esc(value)}" placeholder="${esc(input)}">`:''}${colors?`<div class="colors">${TABS.map(c=>`<button data-c="${c}" style="--t:${c}" aria-label="Colour" aria-pressed="${c===col}"></button>`).join('')}</div>`:''}
   <div class="row">${danger?`<button class="btn danger" data-a="del">${esc(danger)}</button><span style="flex:1"></span>`:''}<button class="btn" data-a="no">Cancel</button><button class="btn ink" data-a="ok">${esc(ok)}</button></div>`;
   d.hidden=false;const inp=$('#dlgv');if(inp){inp.focus();inp.select()}
   const done=v=>{d.hidden=true;d.onclick=null;document.removeEventListener('keydown',key);res(v)};
@@ -783,9 +803,10 @@ async function addSource(title,kind,blocks){
 const IDB={p:null,open(){return this.p||(this.p=new Promise((ok,no)=>{const r=indexedDB.open('studydesk',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdfs');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
   async run(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('pdfs',mode);const r=fn(t.objectStore('pdfs'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
   put(k,v){return this.run('readwrite',st=>st.put(v,k))},get(k){return this.run('readonly',st=>st.get(k))},del(k){return this.run('readwrite',st=>st.delete(k))}};
-const BIG=32*1048576;
+const BIG=32*1048576,SBMAX=50*1048576;
 async function addPdf(f,title,status){
   let assets=null;
+  if(Store.mode==='sb'&&!Store.ro&&f.size<=SBMAX)assets={upload:b=>SB.upload(b,'pdf','application/pdf')};
   if(f.size<=BIG&&Store.mode==='db'){try{if(window.claude&&typeof claude.use==='function')assets=await Promise.race([claude.use('assets'),wait(8000).then(()=>null)])}catch(e){}}
   status('Opening the PDF…');const L=await pdfLib();const buf=await f.arrayBuffer();
   const doc=await L.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;
@@ -795,7 +816,7 @@ async function addPdf(f,title,status){
   PDF.docs[id]=doc;
   const src={id,proj:ui.proj,title:title||'Untitled',kind:'pdf',view:'pdf',pages:doc.numPages,created:Date.now()};if(asset){src.asset=asset;src.url=url}if(local)src.local=true;
   S.sources.push(src);await Store.put('sources',src);status('');openSource(id);
-  if(local)toast(f.size>BIG?'This PDF is over 32 MB, so the file stays in this browser. Your marks and cards still save as usual.':'The PDF file is kept in this browser.');
+  if(local)toast(f.size>(Store.mode==='sb'?SBMAX:BIG)?`This PDF is over ${Store.mode==='sb'?50:32} MB, so the file stays in this browser. Your marks and cards still save as usual.`:'The PDF file is kept in this browser.');
   return true}
 async function takeFile(f){
   if(!f)return;const st=$('#istatus');const status=m=>st.textContent=m;
@@ -844,7 +865,7 @@ function setSide(show){if(ui.present)ui.pside=show;else{try{localStorage.setItem
   const src=srcById(ui.sid);if(src&&src.view==='pdf'){clearTimeout(rsT);rsT=setTimeout(()=>{if(Math.abs($('#paper').clientWidth-PDF.w)>=40){ui.jump={b:navCur};renderedSid=null;render()}},60)}}
 $('#sideclose').onclick=()=>setSide(false);$('#sideopen').onclick=()=>setSide(true);
 /* share a document */
-const APP_URL='https://claude.ai/artifact/8aMzhEmwCcFFzdCaZuXCXr';
+const APP_URL=SBCFG||!window.claude?location.href.split('#')[0]:'https://claude.ai/artifact/8aMzhEmwCcFFzdCaZuXCXr';
 function shareDoc(src){const url=`${APP_URL}#doc-${src.id}`;const d=$('#dlg'),b=$('#dlgin');
   const nm=S.marks.filter(m=>m.sid===src.id).length,nc=S.cards.filter(c=>!c._new&&c.loc&&c.loc.sid===src.id).length;
   b.innerHTML=`<h2>Share “${esc(src.title)}”</h2><p class="hint">Send this link. It opens straight to this document with all ${nm} highlight${nm===1?'':'s'} and ${nc} notecard${nc===1?'':'s'}. Tapping a highlight opens its card.</p>
@@ -951,12 +972,12 @@ async function getPdf(src){
   if(PDF.docs[src.id])return PDF.docs[src.id];
   const L=await pdfLib();let data=null;
   if(src.local){const b=await IDB.get(src.id).catch(()=>null);if(!b)throw new Error('local');data=await b.arrayBuffer()}
-  else for(const u of ['/_blob/'+encodeURIComponent(src.asset),src.url].filter(Boolean)){try{const r=await fetch(u);if(r.ok){data=await r.arrayBuffer();break}}catch(e){}}
+  else for(const u of [/^https:\/\//.test(src.url||'')?src.url:null,Store.mode==='sb'&&src.asset?SB.pub(SB.path(src.asset)):null,Store.mode==='sb'?null:'/_blob/'+encodeURIComponent(src.asset),src.url].filter(Boolean)){try{const r=await fetch(u);if(r.ok){data=await r.arrayBuffer();break}}catch(e){}}
   if(!data)throw new Error('fetch');
   return PDF.docs[src.id]=await L.getDocument({data:new Uint8Array(data),isEvalSupported:false}).promise}
 async function renderPdfView(src,paper){
   paper.innerHTML='<p class="empty">Opening the PDF…</p>';let doc;
-  try{doc=await getPdf(src)}catch(e){console.error(e);paper.innerHTML=e&&e.message==='local'?'<p class="empty">This PDF was over 32 MB, so its file stays in the browser it was added from. Open it there, or add it again here.</p>':'<p class="empty">The PDF could not be fetched. Try again in a moment.</p>';return false}
+  try{doc=await getPdf(src)}catch(e){console.error(e);paper.innerHTML=e&&e.message==='local'?(Store.mode==='sb'&&!Store.ro?`<p class="empty">This PDF's file was kept in the browser it was first added from, so it isn't here. Attach the same PDF and your highlights and cards come back on it.<br><br><button class="btn ink" data-attach="${esc(src.id)}">Attach the PDF…</button></p>`:'<p class="empty">This PDF was over 32 MB, so its file stays in the browser it was added from. Open it there, or add it again here.</p>'):'<p class="empty">The PDF could not be fetched. Try again in a moment.</p>';return false}
   if(ui.view!=='read'||ui.sid!==src.id)return false;
   const v1=(await doc.getPage(1)).getViewport({scale:1});
   PDF.w=paper.clientWidth||800;const W=Math.min(PDF.w,920)*(ui.zoom||1);PDF.scale=W/v1.width;
@@ -1000,6 +1021,7 @@ async function ocrLoad(sid){if(OCR.loaded[sid])return;try{(await Store.loadWhere
 function badge(el,html){let b=$('.ocrb',el);if(!b){el.insertAdjacentHTML('beforeend','<div class="ocrb"></div>');b=$('.ocrb',el)}b.innerHTML=html;return b}
 async function ocrPage(src,page,el,tl){await ocrLoad(src.id);el.dataset.scan='1';const o=OCR.cache[src.id+'_'+el.dataset.b];
   if(o)return buildOcr(el,tl,o);
+  if(!window.claude){badge(el,'Scanned page. Typing it out works only in the Claude version of the desk.');return}
   badge(el,`Scanned page. <button class="link" data-ocr="${el.dataset.b}">Type it out so I can highlight it</button>`);scanBar(src)}
 function buildOcr(el,tl,o){const ph=+el.dataset.ph||el.clientHeight;const b=$('.ocrb',el);if(b)b.remove();
   let lab=$('.scanlab',el);if(!lab){el.insertAdjacentHTML('beforeend','<div class="scanlab"></div>');lab=$('.scanlab',el)}
@@ -1324,7 +1346,7 @@ const projOfCut=x=>x.proj||(x.sid&&srcById(x.sid)?projOfSrc(srcById(x.sid)):PMAI
 const W={x:40,y:40,z:1,sel:null,connect:null,views:{}};
 try{W.views=JSON.parse(localStorage.getItem('studydesk:wallview')||'{}')}catch(e){}
 try{if(localStorage.getItem('studydesk:cork')==='1')$('#wallvp').classList.add('cork')}catch(e){}
-let assetsP=null;const getAssets=()=>assetsP||(assetsP=(async()=>{try{if(Store.mode==='db'&&window.claude&&typeof claude.use==='function')return await Promise.race([claude.use('assets'),wait(8000).then(()=>null)])}catch(e){}return null})());
+let assetsP=null;const getAssets=()=>assetsP||(assetsP=(async()=>{if(Store.mode==='sb')return Store.ro?null:{upload:b=>SB.upload(b,b.type==='image/png'?'png':'webp',b.type)};try{if(Store.mode==='db'&&window.claude&&typeof claude.use==='function')return await Promise.race([claude.use('assets'),wait(8000).then(()=>null)])}catch(e){}return null})());
 const blobURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 function cutSpot(nw,nh){nw=nw||280;nh=nh||170;const vp=$('#wallvp');const w=vp.clientWidth||1100,h=vp.clientHeight||650;const v=W.views[ui.proj]||{x:40,y:40,z:1};
   const cx=(w/2-v.x)/v.z,cy=(h/2-v.y)/v.z;const boxes=S.cuts.filter(x=>projOfCut(x)===ui.proj).map(x=>({l:x.x-24,t:x.y-30,r:x.x+(x.kind==='note'?200:(x.iw||300))+24,b:x.y+(x.kind==='note'?170:(x.ih||120))+40}));
@@ -1475,9 +1497,49 @@ $('#padd').onclick=()=>{const t=$('#ptext').value;if(!t.trim())return toast('Pas
 $('#books').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o)return openSource(o.dataset.open);
   const r=e.target.closest('[data-rm]');if(!r)return;const s=srcById(r.dataset.rm);
   const ok=await ask({title:`Remove “${s.title}”?`,text:'Its pages and highlights go. Your cards from it stay on the card board, still labelled with where they came from.',ok:'Remove'});if(!ok)return;
-  S.sources=S.sources.filter(x=>x!==s);Store.del('sources',s.id);delete PDF.docs[s.id];if(s.local)IDB.del(s.id).catch(()=>{});if(s.view==='pdf')ocrLoad(s.id).then(()=>Object.values(OCR.cache).filter(o=>o.sid===s.id).forEach(o=>{delete OCR.cache[o.id];Store.del('ocr',o.id)}));if(s.asset){try{claude.use('assets').then(a=>a&&a.delete(s.asset)).catch(()=>{})}catch(e){}}for(let n=0;n<(s.chunks||1);n++)Store.del('chunks',s.id+'_'+n);
+  S.sources=S.sources.filter(x=>x!==s);Store.del('sources',s.id);delete PDF.docs[s.id];if(s.local)IDB.del(s.id).catch(()=>{});if(s.view==='pdf')ocrLoad(s.id).then(()=>Object.values(OCR.cache).filter(o=>o.sid===s.id).forEach(o=>{delete OCR.cache[o.id];Store.del('ocr',o.id)}));if(s.asset&&Store.mode==='sb'){if(!S.sources.some(x=>x.asset===s.asset))SB.remove(SB.path(s.asset))}else if(s.asset){try{claude.use('assets').then(a=>a&&a.delete(s.asset)).catch(()=>{})}catch(e){}}for(let n=0;n<(s.chunks||1);n++)Store.del('chunks',s.id+'_'+n);
   S.marks.filter(m=>m.sid===s.id).forEach(m=>Store.del('marks',m.id));S.marks=S.marks.filter(m=>m.sid!==s.id);delete S.blocks[s.id];
   if(ui.sid===s.id)ui.sid=null;if(S.settings.last===s.id){S.settings.last=null;saveSettings()}if(renderedSid===s.id)renderedSid=null;render()});
+
+/* ---------- Supabase: sign in, import the backup, re-attach a browser-only PDF ---------- */
+async function authClick(){
+  if(SB.user){const r=await ask({title:'Signed in',text:SB.user.email+(Store.ro?'. This email is not on the editors list, so the desk is view only.':''),ok:'Done',danger:'Sign out'});
+    if(r&&r.del){await SB.c.auth.signOut();location.reload()}return}
+  const a=await ask({title:'Sign in to edit',text:'Use the email and password of your Supabase user.',input:'Email',ok:'Next'});if(!a||!a.value)return;
+  const b=await ask({title:'Password',input:'Password',pw:true,ok:'Sign in'});if(!b||!b.value)return;
+  const {error}=await SB.c.auth.signInWithPassword({email:a.value,password:b.value});if(error){toast('That email and password did not work.');return}
+  location.reload()}
+const BACKUPS=['','https://raw.githubusercontent.com/joshua-il/study-desk/main/'];
+async function backupGet(path,opt){for(const b of BACKUPS){try{const r=await fetch(b+path,opt);if(r.ok&&!(path.endsWith('.json')&&/text\/html/.test(r.headers.get('content-type')||'')))return r}catch(e){}}return null}
+const COLS=['projects','sources','chunks','marks','cards','cats','meta','ocr','cutouts','links'];
+async function importBackup(){
+  const st=m=>{const l=$('#loading');l.hidden=false;l.textContent=m};
+  try{
+    const all={};for(const c of COLS){st(`Reading the backup… (${c})`);const r=await backupGet('data/'+c+'.json',{cache:'no-store'});all[c]=r?await r.json():[]}
+    if(!all.sources.length&&!all.cards.length)throw new Error('this site has no backup in data/');
+    const alias=await backupGet('assets/aliases.json',{cache:'no-store'}).then(r=>r?r.json():{}).catch(()=>({}));
+    const have=new Set(((await SB.c.storage.from(SB.bucket).list('pdf',{limit:1000})).data||[]).map(o=>'pdf/'+o.name));
+    const pdfs=[...new Set(all.sources.map(x=>x.data&&x.data.asset).filter(Boolean))];let i=0;
+    for(const a of pdfs){i++;const path=SB.path(a);if(have.has(path))continue;
+      st(`Uploading PDF ${i} of ${pdfs.length}…`);const r=await backupGet('assets/'+(alias[a]||a)+'.pdf');if(!r)continue;
+      const {error}=await SB.c.storage.from(SB.bucket).upload(path,await r.blob(),{contentType:'application/pdf',upsert:true});if(error)throw error;have.add(path)}
+    for(const x of all.sources){const d=x.data||{};if(d.asset&&have.has(SB.path(d.asset)))d.url=SB.pub(SB.path(d.asset))}
+    for(const x of all.cutouts){const d=x.data||{};if(d.kind!=='img'||!d.asset)continue;const path=SB.path(d.asset,'img');let ok=false;
+      st('Uploading cut-outs…');const r=await backupGet('assets/cutouts/'+d.asset);
+      if(r){const b=await r.blob();const t=/^image\//.test(b.type)?b.type:'image/webp';ok=!(await SB.c.storage.from(SB.bucket).upload(path,b,{contentType:t,upsert:true})).error}
+      if(ok)d.img=SB.pub(path);else if(!/^data:/.test(d.img||'')){d.kind='txt';d.img=null}}
+    for(const c of COLS){const rows=all[c].map(x=>({col:c,id:x.id,data:x.data}));
+      for(let k=0;k<rows.length;k+=200){st(`Saving ${c}… ${Math.min(k+200,rows.length)} of ${rows.length}`);SB.ok(await SB.c.from('desk_docs').upsert(rows.slice(k,k+200)))}}
+    st('Done. Opening your desk…');history.replaceState(null,'',location.pathname);location.reload()
+  }catch(e){console.error(e);$('#loading').hidden=true;toast('The import stopped ('+(e&&e.message||e)+'). Run it again from #import: it carries on where it left off.')}}
+async function attachPdf(sid){const src=srcById(sid);if(!src)return;const inp=document.createElement('input');inp.type='file';inp.accept='.pdf,application/pdf';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(f.size>SBMAX){toast('That PDF is over 50 MB, the most Supabase’s free plan takes in one file.');return}
+    try{toast('Uploading the PDF…');const L=await pdfLib();const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise;
+      if(src.pages&&doc.numPages!==src.pages){const ok=await ask({title:'Is this the same PDF?',text:`It has ${doc.numPages} pages, the one you highlighted had ${src.pages}. Highlights may land in the wrong place.`,ok:'Attach anyway'});if(!ok)return}
+      const up=await SB.upload(f,'pdf','application/pdf');src.asset=up.id;src.url=up.url;delete src.local;PDF.docs[src.id]=doc;await Store.put('sources',src);toast('Attached.');renderedSid=null;render()}
+    catch(e){console.error(e);toast('That upload did not work. Try again.')}};
+  inp.click()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-attach]');if(a)attachPdf(a.dataset.attach)});
 
 /* ---------- start ---------- */
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
@@ -1485,6 +1547,7 @@ let rsT=null;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=
   ui.jump={b:navCur};renderedSid=null;render()},300)});
 (async()=>{
   await Store.init();
+  if(SBCFG&&Store.mode!=='sb')toast('Supabase could not be reached, so this desk is only saving in this browser.');
   try{await Store.migrate(m=>$('#loading').textContent=m)}catch(e){console.error(e);toast('Some of your earlier work could not be moved to the shared desk yet. Reload to try again.')}
   document.body.classList.toggle('ro',Store.ro);
   try{const [src,mk,cd,ct,meta,pj,cu,lk]=await Promise.all(['sources','marks','cards','cats','meta','projects','cutouts','links'].map(n=>Store.load(n)));
@@ -1493,6 +1556,10 @@ let rsT=null;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=
   }catch(e){console.error(e);toast('Your saved desk could not be reached. Anything new will still be saved.')}
   {let pid=null;try{pid=localStorage.getItem('studydesk:proj')}catch(e){}ui.proj=pid;setProj(pid||PMAIN,true)}
   ready=true;$('#loading').hidden=true;applyFont();saveLabel();
+  if(Store.mode==='sb'){const b=$('#auth');b.hidden=false;b.textContent=SB.user?(Store.ro?'Signed in · view only':'Signed in'):'Sign in to edit';b.onclick=authClick;
+    if(!Store.ro&&(location.hash==='#import'||!S.sources.length)){
+      const ok=await ask({title:'Bring in your saved desk?',text:'This copies the backup kept with this site (your projects, documents, highlights, cards, boards and PDFs) into Supabase. It is safe to run again.',ok:'Import'});
+      if(ok)return importBackup();if(location.hash==='#import')history.replaceState(null,'',location.pathname)}}
   const h=location.hash.slice(1);setView(h||(S.sources.length?'read':'shelf'));
 })();
 }
