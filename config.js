@@ -4,6 +4,6 @@
 // people may change is set by the rules in supabase/setup.sql.
 // Leave them empty and the desk saves only in the visitor's browser.
 window.STUDYDESK_SUPABASE = {
-  url: '',
-  anonKey: ''
+  url: 'https://jpplvvhhcnvxilqhbuxe.supabase.co',
+  anonKey: 'sb_publishable_DX_YyHo3MJB7oh5mzW85Dw_KKYAqWng'
 };
