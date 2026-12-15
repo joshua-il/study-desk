@@ -1,0 +1,40 @@
+[
+  {
+    "id": "moved",
+    "updatedAt": "2026-12-11T03:21:58.211855Z",
+    "data": {
+      "at": 1796959317992
+    }
+  },
+  {
+    "id": "settings",
+    "updatedAt": "2026-12-14T14:56:52.712023Z",
+    "data": {
+      "font": "shadows",
+      "id": "settings",
+      "last": "mxnebpt468g4e1",
+      "pens": [
+        {
+          "color": "#ffe14d",
+          "id": "yellow",
+          "label": "Important point"
+        },
+        {
+          "color": "#86cdfb",
+          "id": "blue",
+          "label": "Nutshell point"
+        },
+        {
+          "color": "#ff9a9a",
+          "id": "red",
+          "label": "Question / disputed / confusing"
+        },
+        {
+          "color": "#97e49d",
+          "id": "green",
+          "label": "Quote to keep"
+        }
+      ]
+    }
+  }
+]
