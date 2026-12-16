@@ -369,7 +369,7 @@ body.hidetop .side{top:8px;max-height:calc(100vh - 16px)}
 .projhd h2{font:700 30px/1.1 var(--script);color:var(--uiink);margin:0}
 .projhd .link{font-size:13px}
 .mvsel{min-height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);font:12px var(--label);padding:2px 6px;max-width:150px;color-scheme:light}
-body.ro .projedit,body.ro .projchip.add,body.ro .mvsel{display:none!important}
+body.ro [data-ren],body.ro .projedit,body.ro .projchip.add,body.ro .mvsel{display:none!important}
 @media(max-width:600px){.projsw span{display:none}.projsw select{max-width:140px}}
 /* reading tools in the title row */
 .rhead{align-items:center}
@@ -455,6 +455,52 @@ body.present .pgv.onhl .textLayer span{cursor:pointer}
 .fly{position:fixed;z-index:60;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#fffef9}
 body.ro .pin{pointer-events:none}body.ro #wnote,body.ro #wconnect{display:none!important}
 @media(max-width:600px){.wtools h2{font-size:22px;width:100%}.whint{display:none}}
+.linkrow{display:flex;gap:10px;align-items:center}.linkrow input{flex:1}
+.book .meta a{color:var(--accent)}
+/* cut-out hover tools, source peek, circled words */
+.wbar{position:absolute;right:-10px;top:-14px;display:flex;gap:4px;opacity:0;transform:translateY(4px) scale(.9);transition:opacity .15s,transform .15s;z-index:3;filter:none}
+.wi:hover .wbar,.wi.sel .wbar{opacity:1;transform:none}
+.wbar button{width:28px;height:28px;border-radius:50%;border:0;background:var(--surface);color:var(--uiink);box-shadow:0 2px 8px rgba(0,0,0,.22);display:grid;place-items:center;padding:0;cursor:pointer}
+.wbar button:hover{background:var(--accent);color:#fff}
+.wbar svg{width:15px;height:15px}
+.wcap{opacity:0;transition:opacity .15s}
+.wi:hover .wcap,.wi.sel .wcap,.wallvp.caps .wcap{opacity:1}
+.wtip{position:absolute;left:50%;bottom:100%;margin-bottom:16px;transform:translateX(-50%) translateY(4px);background:rgba(29,29,31,.92);color:#fff;font:500 12px/1.3 var(--label);padding:5px 10px;border-radius:8px;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:4;filter:none}
+.wi:hover .wtip{opacity:1;transform:translateX(-50%)}
+.rings{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.ring{fill:rgba(0,0,0,0);stroke:var(--rc,#c62f2f);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .18s cubic-bezier(.2,1.4,.4,1),stroke-width .18s}
+.ring:hover,.ring.on{transform:scale(1.22);stroke-width:2.6}
+.ring.has{stroke-dasharray:none}
+.ring.tmp{pointer-events:none;stroke-dasharray:4 4}
+.wi.ringing,.wi.ringing *{cursor:crosshair!important}
+.rnote{position:absolute;z-index:9600;width:240px;background:#fffdf3;color:#2a2410;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.05);padding:12px 14px 10px;transform-origin:0 50%;color-scheme:light}
+.rnote::before{content:'';position:absolute;left:-7px;top:22px;width:14px;height:14px;background:#fffdf3;transform:rotate(45deg);box-shadow:-2px 2px 3px rgba(0,0,0,.06)}
+.rnote h4{margin:0 0 4px;font:600 11px var(--label);color:#86868b}
+.rnote .rq{font:italic 13px/1.35 var(--print);color:#5d5a54;margin:0 0 6px}
+.rnote .rt{min-height:70px;font:21px/1.25 var(--cardfont,var(--hand));outline:none;white-space:pre-wrap;overflow-wrap:anywhere;background:repeating-linear-gradient(to bottom,transparent 0 25px,#cfe0f3 25px 26px)}
+.rnote .rt:empty::before{content:'Break it down…';opacity:.4}
+.rnote .ra{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px}
+.rnote .ra button{border:0;background:none;padding:4px 0;font:500 12.5px var(--label);color:var(--accent);cursor:pointer}
+.rnote .ra .danger{color:#b3261e}
+body.ro .rnote .ra .ed{display:none}
+.peek{position:absolute;right:10px;top:10px;bottom:10px;width:min(460px,calc(100% - 20px));background:var(--surface);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.22),0 0 0 1px var(--line);z-index:7;display:flex;flex-direction:column;overflow:hidden;cursor:default}
+.peek header{display:flex;align-items:flex-start;gap:8px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.peek header div{flex:1}
+.peek h3{margin:0;font:700 24px/1.1 var(--script);color:var(--uiink)}
+.peek small{font:12px var(--label);color:var(--uisoft)}
+.peek .pb{flex:1;overflow:auto;padding:12px;background:var(--bg);overscroll-behavior:contain}
+.peek .pfoot{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);font:13px var(--label);color:var(--uisoft)}
+.peek .pfoot .sp{flex:1}
+.pkpage{position:relative;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pkpage canvas{display:block;width:100%}
+.pkpage .tx{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+.pkpage .hl{position:absolute;background:#ffd84a;mix-blend-mode:multiply;opacity:.6;border-radius:3px;animation:pkin .9s ease-out both}
+@keyframes pkin{0%{opacity:0;transform:scaleX(.2);transform-origin:left}60%{opacity:.75}100%{opacity:.55;transform:none}}
+.pktext{background:#fff;color:#1f2330;padding:18px 20px;border-radius:6px;font:16px/1.6 var(--print);color-scheme:light}
+.pktext p{margin:0 0 .8em}
+.pktext mark{background:#ffe680;border-radius:3px;padding:0 2px}
+.peek .x{width:32px;height:32px;border-radius:50%;border:0;background:var(--manila);color:var(--uiink);font:18px/1 var(--label);cursor:pointer}
+@media(max-width:700px){.peek{left:10px;width:auto;top:auto;height:70%}}
 </style>
 </head>
 <body>
@@ -480,6 +526,10 @@ body.ro .pin{pointer-events:none}body.ro #wnote,body.ro #wconnect{display:none!i
         <div class="drop" id="drop">
           Drop a PDF or a text file here
           <div><button class="btn" id="pick">Choose a file</button></div>
+        </div>
+        <div id="linkbox" hidden>
+          <div class="or">or add a PDF by its link (only the link is saved)</div>
+          <div class="linkrow"><input class="line" id="lurl" type="url" inputmode="url" placeholder="https://…/paper.pdf" aria-label="Link to a PDF"><button class="btn" id="ladd">Add link</button></div>
         </div>
         <div class="or">or paste text (from a chat, an article, anywhere)</div>
         <input class="line" id="ptitle" placeholder="Give it a title" aria-label="Title for pasted text">
@@ -566,6 +616,7 @@ body.ro .pin{pointer-events:none}body.ro #wnote,body.ro #wconnect{display:none!i
     <div class="wallvp" id="wallvp">
       <div class="wallin" id="wallin"><svg class="wsvg" id="wsvg"></svg><div id="witems"></div></div>
       <div class="wempty" id="wempty" hidden></div>
+      <aside class="peek" id="peek" hidden></aside>
       <div class="wzoom"><button id="wzout" aria-label="Zoom out">−</button><button id="wzl" title="Back to 100%">100%</button><button id="wzin" aria-label="Zoom in">+</button></div>
     </div>
   </section>
@@ -818,6 +869,32 @@ async function addPdf(f,title,status){
   S.sources.push(src);await Store.put('sources',src);status('');openSource(id);
   if(local)toast(f.size>(Store.mode==='sb'?SBMAX:BIG)?`This PDF is over ${Store.mode==='sb'?50:32} MB, so the file stays in this browser. Your marks and cards still save as usual.`:'The PDF file is kept in this browser.');
   return true}
+/* PDFs added by link: the hosted site's /api/pdf helper fetches them, so only the link is stored */
+const linkURL=u=>'/api/pdf?url='+encodeURIComponent(u);
+let linkOK=false;
+(async()=>{if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('/api/pdf?ping=1');if(r.ok&&(await r.json()).ok){linkOK=true;$('#linkbox').hidden=false}}catch(e){}})();
+async function addLink(raw){if(Store.ro)return Store.roWarn();const status=m=>$('#istatus').textContent=m;let u;
+  try{u=new URL(raw.trim())}catch(e){toast('That does not look like a link. It should start with https://');return}
+  if(!/^https?:$/.test(u.protocol)){toast('That does not look like a web link.');return}
+  status('Opening the linked PDF…');let doc;
+  try{const L=await pdfLib();const probe=await fetch(linkURL(u.href),{headers:{range:'bytes=0-0'}});
+    if(!probe.ok){let m='That PDF could not be opened.';try{m=(await probe.json()).error||m}catch(e){}status('');toast(m);return}
+    try{await probe.body?.cancel()}catch(e){}
+    doc=await L.getDocument({url:linkURL(u.href),rangeChunkSize:262144,disableAutoFetch:true,isEvalSupported:false}).promise}
+  catch(e){console.error(e);status('');toast('That link did not give a PDF the desk can read.');return}
+  let title='';try{const m=await doc.getMetadata();title=(m&&m.info&&m.info.Title||'').trim()}catch(e){}
+  if(!title||/^(untitled|microsoft word|document)/i.test(title))title=decodeURIComponent(u.pathname.split('/').pop()||u.hostname).replace(/\.pdf$/i,'').replace(/[-_]+/g,' ').trim()||u.hostname;
+  const id=mkid();PDF.docs[id]=doc;
+  const src={id,proj:ui.proj,title:title.slice(0,140),kind:'pdf',view:'pdf',pages:doc.numPages,link:u.href,created:Date.now()};
+  S.sources.push(src);await Store.put('sources',src);status('');$('#lurl').value='';openSource(id)}
+$('#ladd').onclick=()=>{const v=$('#lurl').value;if(v.trim())addLink(v);else toast('Paste a link to a PDF first.')};
+$('#lurl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#ladd').click()}});
+async function renameSource(id){if(Store.ro)return Store.roWarn();const src=srcById(id);if(!src)return;
+  const r=await ask({title:'Rename this document',text:'Its cards and cut-outs take the new name too.',input:'Name',value:src.title,ok:'Rename'});if(!r||!r.value||r.value===src.title)return;
+  src.title=r.value.slice(0,140);Store.put('sources',src);
+  S.cards.filter(c=>c.loc&&c.loc.sid===id&&!c._new).forEach(c=>{c.loc.st=src.title;Store.put('cards',c)});
+  S.cuts.filter(x=>x.sid===id).forEach(x=>{x.st=src.title;Store.put('cutouts',x)});
+  if(ui.view==='read')renderSide(src);else render();toast('Renamed')}
 async function takeFile(f){
   if(!f)return;const st=$('#istatus');const status=m=>st.textContent=m;
   try{
@@ -846,8 +923,8 @@ function renderShelf(){
   $('#shelfh').textContent=cur?cur.name:'On your shelf';
   if(!list.length){el.innerHTML=`<p class="empty">${pl.length>1?'This project is empty.':'Nothing here yet.'} Drop a PDF, choose a text file, or paste something on the left, and it will open on the desk.</p>`;return}
   el.innerHTML=list.map(s=>{const nm=S.marks.filter(m=>m.sid===s.id).length,nc=S.cards.filter(c=>c.loc&&c.loc.sid===s.id).length;
-    return `<article class="sheet book"><h4>${esc(s.title)}</h4><div class="meta">${s.kind==='pdf'?`PDF, ${s.pages} page${s.pages>1?'s':''}${s.local?' (file kept in this browser)':''}`:'Text'} · added ${esc(fmtDate(s.created))}</div><div class="meta">${nm} mark${nm===1?'':'s'} · ${nc} card${nc===1?'':'s'}</div>
-    <div class="row"><button class="btn small" data-open="${esc(s.id)}">Open</button><button class="link danger" data-rm="${esc(s.id)}">Remove</button>${pl.length>1?`<select class="mvsel" data-mv="${esc(s.id)}" aria-label="Move to another project"><option value="">Move to…</option>${pl.filter(p=>p.id!==ui.proj).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`:''}</div></article>`}).join('')}
+    return `<article class="sheet book"><h4>${esc(s.title)}</h4><div class="meta">${s.kind==='pdf'?`PDF, ${s.pages} page${s.pages>1?'s':''}${s.local?' (file kept in this browser)':''}${s.link&&/^https?:/.test(s.link)?` · <a href="${esc(s.link)}" target="_blank" rel="noopener">linked</a>`:''}`:'Text'} · added ${esc(fmtDate(s.created))}</div><div class="meta">${nm} mark${nm===1?'':'s'} · ${nc} card${nc===1?'':'s'}</div>
+    <div class="row"><button class="btn small" data-open="${esc(s.id)}">Open</button><button class="link" data-ren="${esc(s.id)}">Rename</button><button class="link danger" data-rm="${esc(s.id)}">Remove</button>${pl.length>1?`<select class="mvsel" data-mv="${esc(s.id)}" aria-label="Move to another project"><option value="">Move to…</option>${pl.filter(p=>p.id!==ui.proj).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`:''}</div></article>`}).join('')}
 $('#projrow').addEventListener('click',e=>{const b=e.target.closest('[data-proj]');if(!b)return;if(b.dataset.proj==='__new')newProject();else setProj(b.dataset.proj)});
 $('#books').addEventListener('change',e=>{const s=e.target.closest('[data-mv]');if(s&&s.value)moveSource(s.dataset.mv,s.value)});
 document.querySelector('.projhd').addEventListener('click',e=>{const a=e.target.closest('[data-pact]');if(!a)return;if(a.dataset.pact==='rename')renameProject();else deleteProject()});
@@ -884,7 +961,7 @@ function renderPresent(src){const el=$('#present');if(!ui.present||!src){el.hidd
   el.innerHTML=`<span class="pt">Shared notes</span><span class="ps">${nc?`Tap an underlined highlight to open its notecard. ${nc} card${nc===1?'':'s'} in this document.`:'Tap a highlight to see what its colour means.'}</span>${Store.ro?'':`<button class="chipbtn" data-pexit>Back to editing</button>`}
   <div class="legend">${srcPens(src).map(p=>`<span><i style="--c:${okColor(p.color)}"></i>${esc(p.label)}</span>`).join('')}</div>`;el.hidden=false}
 $('#present').addEventListener('click',e=>{if(e.target.closest('[data-pexit]'))location.hash='read'});
-$('#rhead').addEventListener('click',e=>{const src=srcById(ui.sid);if(!src)return;if(e.target.closest('[data-share]'))shareDoc(src);else if(e.target.closest('[data-side]'))setSide(document.body.classList.contains('noside'))});
+$('#rhead').addEventListener('click',e=>{const src=srcById(ui.sid);if(!src)return;if(e.target.closest('[data-ren]'))return renameSource(src.id);if(e.target.closest('[data-share]'))shareDoc(src);else if(e.target.closest('[data-side]'))setSide(document.body.classList.contains('noside'))});
 function locOf(src,b){if(src.view==='pdf')return `p. ${b+1}`;const bl=S.blocks[src.id];if(!bl||!bl[b])return '';
   if(src.kind==='pdf'){const pg=bl[b].p;let k=0;for(let i=b;i>=0&&bl[i].p===pg;i--)k++;return `p. ${pg}, ¶${k}`}
   return `¶${b+1}`}
@@ -971,13 +1048,14 @@ const crefs=cs=>(cs||[]).map(c=>`<button class="cref" data-c="${esc(c.id)}" titl
 async function getPdf(src){
   if(PDF.docs[src.id])return PDF.docs[src.id];
   const L=await pdfLib();let data=null;
+  if(src.link)return PDF.docs[src.id]=await L.getDocument({url:linkURL(src.link),rangeChunkSize:262144,disableAutoFetch:true,isEvalSupported:false}).promise.catch(e=>{throw new Error('link')});
   if(src.local){const b=await IDB.get(src.id).catch(()=>null);if(!b)throw new Error('local');data=await b.arrayBuffer()}
   else for(const u of [/^https:\/\//.test(src.url||'')?src.url:null,Store.mode==='sb'&&src.asset?SB.pub(SB.path(src.asset)):null,Store.mode==='sb'?null:'/_blob/'+encodeURIComponent(src.asset),src.url].filter(Boolean)){try{const r=await fetch(u);if(r.ok){data=await r.arrayBuffer();break}}catch(e){}}
   if(!data)throw new Error('fetch');
   return PDF.docs[src.id]=await L.getDocument({data:new Uint8Array(data),isEvalSupported:false}).promise}
 async function renderPdfView(src,paper){
   paper.innerHTML='<p class="empty">Opening the PDF…</p>';let doc;
-  try{doc=await getPdf(src)}catch(e){console.error(e);paper.innerHTML=e&&e.message==='local'?(Store.mode==='sb'&&!Store.ro?`<p class="empty">This PDF's file was kept in the browser it was first added from, so it isn't here. Attach the same PDF and your highlights and cards come back on it.<br><br><button class="btn ink" data-attach="${esc(src.id)}">Attach the PDF…</button></p>`:'<p class="empty">This PDF was over 32 MB, so its file stays in the browser it was added from. Open it there, or add it again here.</p>'):'<p class="empty">The PDF could not be fetched. Try again in a moment.</p>';return false}
+  try{doc=await getPdf(src)}catch(e){console.error(e);if(src.link){delete PDF.docs[src.id];paper.innerHTML=`<p class="empty">${linkOK?'The linked PDF could not be opened just now. The site holding it may be down, or the file has moved.':'This PDF is added by link, and links open only on the Study desk website.'}<br><br><a class="btn" href="${esc(/^https?:/.test(src.link)?src.link:'#')}" target="_blank" rel="noopener">Open the original link</a></p>`;return false}paper.innerHTML=e&&e.message==='local'?(Store.mode==='sb'&&!Store.ro?`<p class="empty">This PDF's file was kept in the browser it was first added from, so it isn't here. Attach the same PDF and your highlights and cards come back on it.<br><br><button class="btn ink" data-attach="${esc(src.id)}">Attach the PDF…</button></p>`:'<p class="empty">This PDF was over 32 MB, so its file stays in the browser it was added from. Open it there, or add it again here.</p>'):'<p class="empty">The PDF could not be fetched. Try again in a moment.</p>';return false}
   if(ui.view!=='read'||ui.sid!==src.id)return false;
   const v1=(await doc.getPage(1)).getViewport({scale:1});
   PDF.w=paper.clientWidth||800;const W=Math.min(PDF.w,920)*(ui.zoom||1);PDF.scale=W/v1.width;
@@ -1060,7 +1138,7 @@ function redrawBlocks(sid,idx){if(renderedSid!==sid)return;if((srcById(sid)||{})
   [...new Set(idx)].forEach(i=>{const el=$(`.blk[data-b="${i}"]`);if(el&&bl[i])el.outerHTML=blockHtml(i,bl[i],mb[i],cb[i])})}
 
 function renderSide(src){
-  if(src)$('#rhead').innerHTML=`<h2>${esc(src.title)}</h2><span>${src.kind==='pdf'?`${src.pages} page${src.pages>1?'s':''}`:'Text'} · ${S.marks.filter(m=>m.sid===src.id).length} marks · ${S.cards.filter(c=>c.loc&&c.loc.sid===src.id).length} cards</span><span class="rtools"><button class="chipbtn acc" data-share title="Get a link to these notes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 9v4h10V9"/></svg>Share</button></span>`;
+  if(src)$('#rhead').innerHTML=`<h2>${esc(src.title)}</h2><span>${src.kind==='pdf'?`${src.pages} page${src.pages>1?'s':''}`:'Text'} · ${S.marks.filter(m=>m.sid===src.id).length} marks · ${S.cards.filter(c=>c.loc&&c.loc.sid===src.id).length} cards</span><span class="rtools"><button class="chipbtn" data-ren title="Give this document a better name">Rename</button><button class="chipbtn acc" data-share title="Get a link to these notes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 9v4h10V9"/></svg>Share</button></span>`;
   renderPresent(src);applySide();
   const P=srcPens(src);renderSets(src);
   $('#pens').innerHTML=P.map(p=>`<div class="penrow" data-pen="${esc(p.id)}"><button class="tip" style="--c:${okColor(p.color)}" aria-pressed="${ui.pen===p.id}" title="${ui.pen===p.id?'Put this pen down':'Pick up this pen'}"><i></i></button>
@@ -1380,12 +1458,19 @@ function seedRand(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))|0;ret
 function jag(el,id){const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;const rnd=seedRand(id),pts=[],st=11,a=2.6;
   for(let x=0;x<w;x+=st)pts.push(`${x.toFixed(1)}px ${(rnd()*a).toFixed(1)}px`);for(let y=0;y<h;y+=st)pts.push(`${(w-rnd()*a).toFixed(1)}px ${y.toFixed(1)}px`);
   for(let x=w;x>0;x-=st)pts.push(`${x.toFixed(1)}px ${(h-rnd()*a).toFixed(1)}px`);for(let y=h;y>0;y-=st)pts.push(`${(rnd()*a).toFixed(1)}px ${y.toFixed(1)}px`);el.style.clipPath=`polygon(${pts.join(',')})`}
+const ICON_SRC='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3M6.5 8h4M6.5 10.5h4"/></svg>';
+const ICON_RING='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13.6 6.3C13 3.6 10.1 2 7.2 2.6 4 3.2 1.9 5.9 2.4 8.7c.5 2.9 3.6 4.8 6.8 4.2 2.6-.5 4.5-2.4 4.6-4.6"/></svg>';
+function ringPath(r){const rnd=seedRand(r.id),cx=(r.x+r.w/2)*100,cy=(r.y+r.h/2)*100,rx=r.w*50+3+rnd()*1.5,ry=r.h*50+3+rnd()*3,a0=-Math.PI*.6+rnd()*.6,n=44,span=Math.PI*2+.35+rnd()*.3;let d='';
+  for(let k=0;k<=n;k++){const t=k/n,a=a0+span*t,j=1+(rnd()-.5)*.05+Math.sin(t*9+rnd())*.015,sp=1+t*.06;d+=(k?'L':'M')+(cx+Math.cos(a)*rx*j*sp).toFixed(2)+','+(cy+Math.sin(a)*ry*j*sp).toFixed(2)}return d}
+const ringsSvg=x=>`<svg class="rings" viewBox="0 0 100 100" preserveAspectRatio="none">${(x.rings||[]).map(r=>`<path class="ring${r.note?' has':''}" data-ring="${esc(r.id)}" d="${ringPath(r)}" style="--rc:${okColor(r.color||'#c62f2f')}"/>`).join('')}</svg>`;
 function itemHtml(x,i){const pinb=`<span class="pin" data-pin="${esc(x.id)}" title="Drag onto another item to tie a string"></span>`;
+  const hasSrc=x.sid&&srcById(x.sid);const bar=x.kind==='note'?'':`<span class="wbar">${hasSrc?`<button data-peek="${esc(x.id)}" title="See where this came from" aria-label="See the source">${ICON_SRC}</button>`:''}${Store.ro?'':`<button data-ringbtn="${esc(x.id)}" title="Circle a word to break it down" aria-label="Circle a word">${ICON_RING}</button>`}</span>`;
+  const tip=x.kind==='note'?'':`<span class="wtip">${esc((hasSrc?hasSrc.title:x.st)||'')}${x.label?' · '+esc(x.label):''}</span>`;
   const st=`left:${x.x}px;top:${x.y}px;transform:rotate(${x.r||0}deg);z-index:${i+1}`;
   if(x.kind==='note')return `<div class="wi" data-w="${esc(x.id)}" style="${st}">${pinb}<div class="stk" style="--nc:${okColor(x.color||'#fff3a6')}" ${Store.ro?'':'contenteditable="plaintext-only"'} spellcheck="false">${esc(x.text||'')}</div></div>`;
-  const cap=`<span class="wcap">${esc((x.st||'')+(x.label?' · '+x.label:''))}</span>`;
-  if(x.kind==='img'&&x.img)return `<div class="wi" data-w="${esc(x.id)}" style="${st}">${pinb}<span class="clip" style="width:${x.iw}px;height:${x.ih}px"><img src="${esc(x.img)}" alt="${esc(x.q)}" draggable="false"></span>${cap}</div>`;
-  return `<div class="wi" data-w="${esc(x.id)}" style="${st}">${pinb}<span class="clip txt">${esc(x.q)}</span>${cap}</div>`}
+  const cap=`<span class="wcap">${esc(((srcById(x.sid)||{}).title||x.st||'')+(x.label?' · '+x.label:''))}</span>`;
+  if(x.kind==='img'&&x.img)return `<div class="wi" data-w="${esc(x.id)}" style="${st}">${pinb}<span class="clip" style="width:${x.iw}px;height:${x.ih}px"><img src="${esc(x.img)}" alt="${esc(x.q)}" draggable="false"></span>${ringsSvg(x)}${cap}${tip}${bar}</div>`;
+  return `<div class="wi" data-w="${esc(x.id)}" style="${st}">${pinb}<span class="clip txt">${esc(x.q)}</span>${ringsSvg(x)}${cap}${tip}${bar}</div>`}
 function applyWall(){const vp=$('#wallvp');$('#wallin').style.transform=`translate(${W.x}px,${W.y}px) scale(${W.z})`;vp.style.setProperty('--wz',W.z);vp.style.setProperty('--wx',W.x+'px');vp.style.setProperty('--wy',W.y+'px');$('#wzl').textContent=Math.round(W.z*100)+'%'}
 function saveView(){W.views[ui.proj]={x:Math.round(W.x),y:Math.round(W.y),z:+W.z.toFixed(3)};clearTimeout(saveView.t);saveView.t=setTimeout(()=>{try{localStorage.setItem('studydesk:wallview',JSON.stringify(W.views))}catch(e){}},300)}
 let wallProj=null;
@@ -1416,14 +1501,16 @@ function fitWall(){const els=$$('#witems .wi');if(!els.length){W.x=40;W.y=40;W.z
   applyWall();saveView()}
 function selItem(id,quiet){W.sel=id;$$('#witems .wi.sel').forEach(x=>x.classList.remove('sel'));const el=id&&$(`#witems .wi[data-w="${CSS.escape(id)}"]`);
   if(el){el.classList.add('sel');if(!quiet){const x=S.cuts.find(c=>c.id===id);const r=el.getBoundingClientRect();
-    showPop(r,(x.sid&&srcById(x.sid)?`<button data-act="go">Go to the page</button>`:'')+(Store.ro?'':`<button data-act="tie">Tie a string</button><button data-act="tilt">Tilt</button>${x.kind==='note'?['#fff3a6','#ffd1dc','#c9f0d4','#cfe6ff'].map(c=>`<button data-act="nc:${c}" style="--c:${c}" aria-label="Note colour"><b></b></button>`).join(''):''}<hr><button data-act="rm" class="danger">Remove</button>`),{type:'wall',id})}}
+    showPop(r,(x.sid&&srcById(x.sid)?`<button data-act="peek">See the source</button><button data-act="go">Go to the page</button>`:'')+(Store.ro?'':`<button data-act="tie">Tie a string</button>${x.kind!=='note'?'<button data-act="ring">◯ Circle a word</button>':''}<button data-act="tilt">Tilt</button>${x.kind==='note'?['#fff3a6','#ffd1dc','#c9f0d4','#cfe6ff'].map(c=>`<button data-act="nc:${c}" style="--c:${c}" aria-label="Note colour"><b></b></button>`).join(''):''}<hr><button data-act="rm" class="danger">Remove</button>`),{type:'wall',id})}}
   else hidePop();drawStrings()}
 function linkPop(id,cx,cy){const l=S.links.find(x=>x.id===id);if(!l)return;W.sel=id;drawStrings();if(Store.ro){hidePop();return}
   showPop({left:cx-1,top:cy-1,right:cx+1,bottom:cy+1,width:2,height:2},`<button data-act="lab">${l.label?'Edit label':'Label this string'}</button>${['#d9343a','#2f6fdf','#2b9a5a','#1d1d1f'].map(c=>`<button data-act="lc:${c}" style="--c:${c}" aria-label="String colour"><b></b></button>`).join('')}<hr><button data-act="cut-l" class="danger">Cut string</button>`,{type:'wall',id})}
 async function wallAct(act,id){const x=S.cuts.find(c=>c.id===id),l=S.links.find(c=>c.id===id);hidePop();
   if(act==='go'&&x){openSource(x.sid,x.b,x.s,x.e);return}
+  if(act==='peek'&&x){openPeek(id);return}
   if(Store.ro)return Store.roWarn();
   if(act==='tie'&&x){W.connect=id;$('#wconnect').setAttribute('aria-pressed','true');$('#whint').textContent='Now tap the item to tie it to (Esc to stop)';return}
+  if(act==='ring'&&x){startRinging(id);return}
   if(act==='tilt'&&x){x.r=+(((x.r||0)+4+4)%16-8).toFixed(1);Store.put('cutouts',x);renderWall();return}
   if(act.startsWith('nc:')&&x){x.color=act.slice(3);Store.put('cutouts',x);renderWall();return}
   if(act==='rm'&&x){const ls=S.links.filter(k=>k.a===id||k.b===id);S.cuts=S.cuts.filter(c=>c!==x);S.links=S.links.filter(k=>!ls.includes(k));Store.del('cutouts',id);ls.forEach(k=>Store.del('links',k.id));W.sel=null;renderWall();
@@ -1436,7 +1523,12 @@ function tie(a,b){if(!a||!b||a===b)return;if(S.links.some(l=>(l.a===a&&l.b===b)|
   const p=$('#wsvg path.s:last-of-type');if(p&&p.getTotalLength&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const L=p.getTotalLength();p.animate([{strokeDasharray:`${L}`,strokeDashoffset:L},{strokeDasharray:`${L}`,strokeDashoffset:0}],{duration:420,easing:'ease-out'})}}
 function endConnect(){W.connect=null;$('#wconnect').setAttribute('aria-pressed','false');$('#whint').textContent='Drag to move · drag a red pin onto another cut-out to tie a string · double-click to go to the page';$$('.wi.target').forEach(e=>e.classList.remove('target'))}
 {const vp=$('#wallvp');const pts=new Map();let mode=null,st=null,lastTap={};
-  vp.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('.wzoom,.wlab'))return;const stk=e.target.closest('.stk');if(stk&&document.activeElement===stk)return;
+  vp.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('.wzoom,.wlab,.peek,.rnote'))return;
+    const pk=e.target.closest('[data-peek]');if(pk){e.preventDefault();openPeek(pk.dataset.peek);return}
+    const rb=e.target.closest('[data-ringbtn]');if(rb){e.preventDefault();startRinging(rb.dataset.ringbtn);return}
+    const rg=e.target.closest('.ring:not(.tmp)');if(rg&&!W.ring){e.preventDefault();openRing(rg.closest('.wi').dataset.w,rg.dataset.ring);return}
+    if(W.ring){const it0=e.target.closest('.wi');if(it0&&it0.dataset.w===W.ring){const x=S.cuts.find(c=>c.id===W.ring);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});mode='ring';st={x,el:it0,p0:localPt(x,it0,e.clientX,e.clientY)};vp.setPointerCapture(e.pointerId);e.preventDefault();return}endRinging()}
+    closeRing();const stk=e.target.closest('.stk');if(stk&&document.activeElement===stk)return;
     pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2){const [a,b]=[...pts.values()];mode='pinch';st={d:Math.hypot(a.x-b.x,a.y-b.y),z:W.z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,wx:W.x,wy:W.y};return}
     const pin=e.target.closest('.pin');const it=e.target.closest('.wi');const hl=e.target.closest('path.h');
@@ -1455,11 +1547,17 @@ function endConnect(){W.connect=null;$('#wconnect').setAttribute('aria-pressed',
     else if(mode==='drag'){const dx=(e.clientX-st.sx)/W.z,dy=(e.clientY-st.sy)/W.z;if(!st.moved&&Math.hypot(dx,dy)*W.z<4)return;if(Store.ro)return;
       if(!st.moved){st.moved=true;hidePop();st.x.z=Date.now();st.el.style.zIndex=8000;st.el.classList.add('drag')}
       st.x.x=Math.round(st.ox+dx);st.x.y=Math.round(st.oy+dy);st.el.style.left=st.x.x+'px';st.el.style.top=st.x.y+'px';drawStrings()}
+    else if(mode==='ring'){const p=localPt(st.x,st.el,e.clientX,e.clientY);st.p1=p;const r={id:'tmp',x:Math.min(st.p0.x,p.x),y:Math.min(st.p0.y,p.y),w:Math.abs(p.x-st.p0.x),h:Math.abs(p.y-st.p0.y)};
+      const sv=$('.rings',st.el);let t=$('.ring.tmp',sv);if(!t){sv.insertAdjacentHTML('beforeend','<path class="ring tmp"/>');t=$('.ring.tmp',sv)}t.setAttribute('d',ringPath(r))}
     else if(mode==='string'){const w=toWorld(e.clientX,e.clientY);$$('.wi.target').forEach(x=>x.classList.remove('target'));
       const over=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest&&n.closest('.wi')).find(n=>n&&n.dataset.w!==st.a);if(over)over.classList.add('target');drawStrings({p:st.p,q:w})}});
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);vp.classList.remove('panning');
     if(mode==='pinch'){if(pts.size<1){mode=null;saveView()}return}
     if(mode==='pan'){saveView()}
+    else if(mode==='ring'){const p=st.p1||st.p0,x=st.x;const r={id:mkid(),x:Math.max(-.05,Math.min(st.p0.x,p.x)),y:Math.max(-.2,Math.min(st.p0.y,p.y)),w:Math.abs(p.x-st.p0.x),h:Math.abs(p.y-st.p0.y),note:'',color:'#c62f2f'};
+      endRinging();if(r.w*st.el.offsetWidth<6&&r.h*st.el.offsetHeight<6){$$('.ring.tmp').forEach(t=>t.remove());mode=null;return}
+      if(r.h*st.el.offsetHeight<10){r.y-=.5*(10/st.el.offsetHeight-r.h);r.h=10/st.el.offsetHeight}
+      x.rings=(x.rings||[]).concat(r);Store.put('cutouts',x);renderWall();openRing(x.id,r.id,true)}
     else if(mode==='drag'){st.el.classList.remove('drag');if(st.moved){Store.put('cutouts',st.x);selItem(st.x.id,true)}
       else{const now=Date.now(),x=st.x;if(lastTap.id===x.id&&now-lastTap.t<380&&x.kind!=='note'){lastTap={};hidePop();if(x.sid&&srcById(x.sid))openSource(x.sid,x.b,x.s,x.e);mode=null;return}
         lastTap={id:x.id,t:now};if(x.kind==='note'&&!Store.ro){selItem(x.id,true);const k=$('.stk',st.el);k.focus();const sel=getSelection();sel.selectAllChildren(k);sel.collapseToEnd()}else selItem(x.id)}}
@@ -1467,7 +1565,7 @@ function endConnect(){W.connect=null;$('#wconnect').setAttribute('aria-pressed',
       if(over)tie(st.a,over.dataset.w);else{drawStrings();W.connect=st.a;$('#wconnect').setAttribute('aria-pressed','true');$('#whint').textContent='Now tap the item to tie it to (Esc to stop)'}}
     mode=null};
   vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
-  vp.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(W.z*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0025)),e.clientX,e.clientY);else{W.x-=e.deltaX;W.y-=e.deltaY;applyWall();saveView()}},{passive:false});
+  vp.addEventListener('wheel',e=>{if(e.target.closest('.peek,.rnote'))return;e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(W.z*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0025)),e.clientX,e.clientY);else{W.x-=e.deltaX;W.y-=e.deltaY;applyWall();saveView()}},{passive:false});
   vp.addEventListener('dblclick',e=>{const it=e.target.closest('.wi');if(!it||e.target.closest('.stk'))return;const x=S.cuts.find(c=>c.id===it.dataset.w);if(x&&x.sid&&srcById(x.sid))openSource(x.sid,x.b,x.s,x.e)});
   $('#witems').addEventListener('input',e=>{const stk=e.target.closest('.stk');if(!stk)return;const x=S.cuts.find(c=>c.id===stk.closest('.wi').dataset.w);if(!x)return;x.text=stk.innerText.slice(0,2000);clearTimeout(x._t);x._t=setTimeout(()=>{Store.put('cutouts',x);jag(stk,x.id+'n')},600)});
   $('#witems').addEventListener('focusout',e=>{const stk=e.target.closest('.stk');if(stk)jag(stk,stk.closest('.wi').dataset.w+'n')});
@@ -1479,8 +1577,64 @@ $('#wconnect').onclick=()=>{if(W.connect){endConnect();return}if(W.sel&&S.cuts.s
 $('#wnote').onclick=()=>{if(Store.ro)return Store.roWarn();const sp=cutSpot(200,170);const x={id:mkid(),proj:ui.proj,kind:'note',text:'',color:'#fff3a6',x:sp.x,y:sp.y,r:+((Math.random()*4-2).toFixed(1)),z:Date.now(),created:Date.now()};
   S.cuts.push(x);Store.put('cutouts',x);renderWall();const stk=$(`#witems .wi[data-w="${x.id}"] .stk`);if(stk){stk.focus();stk.animate([{transform:'scale(.6) rotate(-8deg)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,1.3,.4,1)'})}};
 document.addEventListener('keydown',e=>{if(ui.view!=='wall')return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='Escape'&&W.ring){endRinging();return}
+  if(e.key==='Escape'&&$('.rnote')){closeRing();return}
+  if(e.key==='Escape'&&!$('#peek').hidden){closePeek();return}
   if(e.key==='Escape'&&W.connect){endConnect();return}
   if((e.key==='Delete'||e.key==='Backspace')&&W.sel){e.preventDefault();if(S.cuts.some(c=>c.id===W.sel))wallAct('rm',W.sel);else wallAct('cut-l',W.sel)}});
+
+
+/* circled words on cut-outs */
+function localPt(x,el,cx,cy){const w=toWorld(cx,cy),W0=el.offsetWidth,H0=el.offsetHeight,a=-(x.r||0)*Math.PI/180,dx=w.x-(x.x+W0/2),dy=w.y-(x.y+H0/2);
+  return {x:(dx*Math.cos(a)-dy*Math.sin(a)+W0/2)/W0,y:(dx*Math.sin(a)+dy*Math.cos(a)+H0/2)/H0}}
+function startRinging(id){if(Store.ro)return Store.roWarn();hidePop();closeRing();endConnect();W.ring=id;$$('.wi.ringing').forEach(e=>e.classList.remove('ringing'));const el=$(`#witems .wi[data-w="${CSS.escape(id)}"]`);if(el)el.classList.add('ringing');
+  $('#whint').textContent='Drag around a word or phrase on that cut-out to circle it (Esc to stop)'}
+function endRinging(){W.ring=null;$$('.wi.ringing').forEach(e=>e.classList.remove('ringing'));$('#whint').textContent='Drag to move · drag a red pin onto another cut-out to tie a string · double-click to go to the page'}
+function closeRing(){const n=$('.rnote');if(!n)return;const fin=()=>n.remove();$$('.ring.on').forEach(r=>r.classList.remove('on'));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)fin();else n.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.7)'}],{duration:140}).onfinish=fin}
+function openRing(cid,rid,fresh){closeRing();const x=S.cuts.find(c=>c.id===cid),r=x&&(x.rings||[]).find(q=>q.id===rid);if(!x||!r)return;
+  const el=$(`#witems .wi[data-w="${CSS.escape(cid)}"]`);const path=el&&$(`.ring[data-ring="${CSS.escape(rid)}"]`,el);if(path)path.classList.add('on');
+  const W0=el.offsetWidth,H0=el.offsetHeight,a=(x.r||0)*Math.PI/180,lx=(r.x+r.w)*W0+8-W0/2,ly=(r.y+r.h/2)*H0-H0/2;
+  const wx=x.x+W0/2+lx*Math.cos(a)-ly*Math.sin(a),wy=x.y+H0/2+lx*Math.sin(a)+ly*Math.cos(a);
+  const n=document.createElement('div');n.className='rnote';n.style.left=(wx+14)+'px';n.style.top=(wy-29)+'px';
+  n.innerHTML=`<h4>Breaking it down</h4><div class="rt" ${Store.ro?'':'contenteditable="plaintext-only"'} spellcheck="false"></div><div class="ra"><button class="ed" data-ra="pin">Pin as a sticky note</button><button class="ed danger" data-ra="rm">Remove circle</button></div>`;
+  $('.rt',n).textContent=r.note||'';$('#wallin').append(n);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)n.animate([{opacity:0,transform:'scale(.35) translateX(-30px)'},{opacity:1,transform:'scale(1.03)',offset:.7},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1)'});
+  const rt=$('.rt',n);if(fresh&&!Store.ro)setTimeout(()=>rt.focus(),40);
+  rt.addEventListener('input',()=>{r.note=rt.innerText.slice(0,2000);clearTimeout(r._t);r._t=setTimeout(()=>{delete r._t;Store.put('cutouts',x);const p=$(`.ring[data-ring="${CSS.escape(rid)}"]`);if(p)p.classList.toggle('has',!!r.note)},500)});
+  n.addEventListener('pointerdown',e=>e.stopPropagation());
+  n.addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(!b)return;
+    if(b.dataset.ra==='rm'){x.rings=x.rings.filter(q=>q!==r);Store.put('cutouts',x);n.remove();renderWall();toast('Circle removed',()=>{x.rings.push(r);Store.put('cutouts',x);renderWall()})}
+    else if(b.dataset.ra==='pin'){const note={id:mkid(),proj:x.proj||ui.proj,kind:'note',text:r.note||'',color:'#fff3a6',x:Math.round(wx+40),y:Math.round(wy+40),r:+((Math.random()*4-2).toFixed(1)),z:Date.now(),created:Date.now()};
+      S.cuts.push(note);Store.put('cutouts',note);n.remove();renderWall();tie(x.id,note.id)}});
+  if(fresh)toast('Circled. Write what it means, or pin it as a sticky note.')}
+/* source peek: the page a cut-out came from, beside the board */
+let peekTok=0;
+function closePeek(){const p=$('#peek');if(p.hidden)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.hidden=true;return}p.animate([{transform:'none',opacity:1},{transform:'translateX(30px)',opacity:0}],{duration:180,easing:'ease-in'}).onfinish=()=>{p.hidden=true}}
+async function openPeek(id){hidePop();const x=S.cuts.find(c=>c.id===id),src=x&&srcById(x.sid);if(!src)return;const p=$('#peek');const tok=++peekTok;const wasHidden=p.hidden;
+  p.innerHTML=`<header><div><h3></h3><small></small></div><button class="x" data-pk="close" aria-label="Close">×</button></header><div class="pb"><p class="hint">Opening the page…</p></div><div class="pfoot">${src.view==='pdf'?`<button class="chipbtn" data-pk="prev">‹</button><span id="pkn"></span><button class="chipbtn" data-pk="next">›</button>`:''}<span class="sp"></span><button class="chipbtn acc" data-pk="open">Open in Reading</button></div>`;
+  $('h3',p).textContent=src.title;$('small',p).textContent=x.label||'';p.hidden=false;p._x=x;p._b=x.b;
+  if(wasHidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)p.animate([{transform:'translateX(40px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  await peekPage(src,x,x.b,tok)}
+async function peekPage(src,x,b,tok){const p=$('#peek'),body=$('.pb',p);p._b=b;
+  try{if(src.view==='pdf'){const doc=await getPdf(src);if(tok!==peekTok)return;b=Math.max(0,Math.min(doc.numPages-1,b));p._b=b;$('#pkn').textContent=`p. ${b+1} of ${doc.numPages}`;
+      const page=await doc.getPage(b+1);const w0=body.clientWidth-24||400;const vp=page.getViewport({scale:w0/page.getViewport({scale:1}).width});const dpr=Math.min(devicePixelRatio||1,2);
+      const box=document.createElement('div');box.className='pkpage';box.style.width=Math.round(vp.width)+'px';box.style.height=Math.round(vp.height)+'px';
+      const cv=document.createElement('canvas');cv.width=Math.floor(vp.width*dpr);cv.height=Math.floor(vp.height*dpr);box.append(cv);
+      await page.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok!==peekTok)return;
+      body.innerHTML='';body.append(box);
+      if(b===x.b&&x.s!=null){const tl=document.createElement('div');tl.className='tx textLayer';tl.style.setProperty('--scale-factor',vp.scale);box.append(tl);
+        const tc=await page.getTextContent();if(tc.items.some(it=>it.str&&it.str.trim())){await PDF.L.renderTextLayer({textContentSource:tc,container:tl,viewport:vp}).promise;
+          const r=rangeAt(tl,x.s,x.e);if(r){const br=box.getBoundingClientRect();const rs=lineRects(rangeRects(r));let top=1e9;
+            rs.forEach((q,k)=>{const d=document.createElement('div');d.className='hl';Object.assign(d.style,{left:(q.l-br.left-2)+'px',top:(q.t-br.top-1)+'px',width:(q.r-q.l+4)+'px',height:(q.b-q.t+2)+'px',animationDelay:(k*90)+'ms'});box.append(d);top=Math.min(top,q.t-br.top)});
+            if(top<1e9)body.scrollTo({top:Math.max(0,top-body.clientHeight/3),behavior:'smooth'})}}}}
+    else{const bl=await ensureBlocks(src.id);if(tok!==peekTok)return;const a=Math.max(0,x.b-3),z=Math.min(bl.length,x.b+4);
+      body.innerHTML=`<div class="pktext">${bl.slice(a,z).map((k,i)=>{const n=a+i;if(n!==x.b)return `<p>${esc(k.t)}</p>`;return `<p id="pkhit">${esc(k.t.slice(0,x.s))}<mark>${esc(k.t.slice(x.s,x.e))}</mark>${esc(k.t.slice(x.e))}</p>`}).join('')}</div>`;
+      const h=$('#pkhit',body);if(h)body.scrollTo({top:Math.max(0,h.offsetTop-80)})}}
+  catch(e){console.error(e);if(tok===peekTok)body.innerHTML=`<p class="hint" style="padding:12px">The source could not be opened here.${src.link?' The linked file may have moved.':''}</p>`}}
+$('#peek').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const p=$('#peek'),x=p._x,src=x&&srcById(x.sid);
+  if(b.dataset.pk==='close')closePeek();else if(b.dataset.pk==='open'&&x){closePeek();openSource(x.sid,x.b,x.s,x.e)}
+  else if(src&&(b.dataset.pk==='prev'||b.dataset.pk==='next'))peekPage(src,x,p._b+(b.dataset.pk==='next'?1:-1),++peekTok)});
 
 /* ---------- shelf events ---------- */
 const drop=$('#drop');
@@ -1494,7 +1648,7 @@ $('#file').onchange=e=>{takeFile(e.target.files[0]);e.target.value=''};
 $('#padd').onclick=()=>{const t=$('#ptext').value;if(!t.trim())return toast('Paste some text first.');
   const title=$('#ptitle').value.trim()||t.trim().split('\n')[0].replace(/^#+\s*/,'').slice(0,60);
   addSource(title,'text',readText(t)).then(()=>{$('#ptext').value='';$('#ptitle').value=''})};
-$('#books').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o)return openSource(o.dataset.open);
+$('#books').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o)return openSource(o.dataset.open);const rn=e.target.closest('[data-ren]');if(rn)return renameSource(rn.dataset.ren);
   const r=e.target.closest('[data-rm]');if(!r)return;const s=srcById(r.dataset.rm);
   const ok=await ask({title:`Remove “${s.title}”?`,text:'Its pages and highlights go. Your cards from it stay on the card board, still labelled with where they came from.',ok:'Remove'});if(!ok)return;
   S.sources=S.sources.filter(x=>x!==s);Store.del('sources',s.id);delete PDF.docs[s.id];if(s.local)IDB.del(s.id).catch(()=>{});if(s.view==='pdf')ocrLoad(s.id).then(()=>Object.values(OCR.cache).filter(o=>o.sid===s.id).forEach(o=>{delete OCR.cache[o.id];Store.del('ocr',o.id)}));if(s.asset&&Store.mode==='sb'){if(!S.sources.some(x=>x.asset===s.asset))SB.remove(SB.path(s.asset))}else if(s.asset){try{claude.use('assets').then(a=>a&&a.delete(s.asset)).catch(()=>{})}catch(e){}}for(let n=0;n<(s.chunks||1);n++)Store.del('chunks',s.id+'_'+n);

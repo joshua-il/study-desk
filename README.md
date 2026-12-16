@@ -24,6 +24,10 @@ Live version: https://claude.ai/artifact/8aMzhEmwCcFFzdCaZuXCXr
 - Assets `4146f35b…` and `d5b1a1e3…` are the same file (*Outlines of Muhammadan Law*, identical checksum), so only `4146f35b….pdf` is stored. `d5b1a1e3…` is that same file.
 - Checksums of every PDF are in `assets/SHA256SUMS`.
 
+## PDFs by link
+
+On the hosted site (Vercel), the Shelf has **Add PDF by link**. Only the link is saved. `api/pdf.mjs` is a small Vercel function that fetches the PDF when someone opens it, passing range requests through so big files load page by page. It answers only with `application/pdf`, refuses web pages and private network addresses, and turns Google Drive and Dropbox share links into direct downloads. The Claude artifact can't load other sites, so links there show a button to open the original.
+
 ## Running it (Supabase)
 
 The page saves the shared desk in Supabase when `config.js` has a project URL and anon key. Without them it saves only in the visitor's browser.
